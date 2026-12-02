@@ -30,8 +30,8 @@ pipeline {
     stage('Backend') {
       steps {
         dir('backend') {
+          sh 'rm -rf ./src/main/resources/public ./src/main/resources/view'
           sh 'cp -R ../frontend/dist/* ./src/main/resources/'
-          sh 'rm -rf ./src/main/resources/view'
           sh 'mkdir -p ./src/main/resources/view'
           sh 'mkdir -p ./src/main/resources/public/template'
           sh 'mkdir -p ./src/main/resources/public/img'

@@ -30,6 +30,10 @@ pipeline {
     stage('Backend') {
       steps {
         dir('backend') {
+          // The Vite chunks land flat at the root of 'public' with content-hashed
+          // names, so nothing overwrites the previous build's. On a reused Jenkins
+          // workspace they pile up, one full generation per build.
+          sh 'rm -rf ./src/main/resources/public'
           sh 'cp -R ../frontend/dist/* ./src/main/resources/'
           sh 'rm -rf ./src/main/resources/view'
           sh 'mkdir -p ./src/main/resources/view'

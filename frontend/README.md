@@ -1,5 +1,7 @@
 # App Frontend
 
+React + Vite application. The package manager is **pnpm** (`preinstall` refuses npm and yarn).
+
 ## Install
 
 ### With Docker
@@ -7,7 +9,7 @@
 Install all dependencies.
 
 ```bash
-./build.sh initDev
+./build.sh init
 
 # alternatively
 ./build.sh installDeps
@@ -18,23 +20,22 @@ Install all dependencies.
 Install all dependencies.
 
 ```bash
-./build-noDocker.sh initDev
+./build.sh --no-docker init
+
+# or directly
+pnpm install
 ```
 
-or
-
-```bash
-node scripts/package.js && yarn install
-```
+`node scripts/package.cjs` updates the `@edifice.io/*` versions of `package.json` to the dist-tag matching the current git branch.
 
 ## Dev
 
 ### Start project
 
-Open your project with Vite Server + HMR at <http://localhost:4200>.
+Open your project with Vite Server + HMR at <http://localhost:4200>. API calls are proxied to the local platform (`http://localhost:8090`, or `VITE_LOCALHOST` from `.env`).
 
 ```bash
-yarn dev
+pnpm dev
 
 # with docker
 ./build.sh runLocal
@@ -74,18 +75,20 @@ server: {
 ### Lint
 
 ```bash
-yarn lint
+pnpm lint
 
-# fix missing eslint
+# fix lint errors
+pnpm fix
+# or with docker
 ./build.sh lintFixDocker
 ```
 
 ### Prettier
 
 ```bash
-yarn format
+pnpm format
 
-# fix missing prettier
+# with docker
 ./build.sh prettierDocker
 ```
 
@@ -95,28 +98,40 @@ yarn format
 ./build.sh checkQualityCode
 ```
 
-### Pre-commit
-
-When committing your work, `pre-commit` will start `yarn lint-staged`:
-
-> lint-staged starts lint + prettier
+### Tests
 
 ```bash
-yarn pre-commit
+pnpm test
+
+# with docker
+./build.sh runTest
 ```
+
+### Lighthouse
+
+```bash
+pnpm lighthouse
+```
+
+### Pre-commit
+
+`pnpm run pre-commit` runs lint-staged (lint + prettier on staged files). No git hook is committed in this repository: run it manually, or add a husky hook in `frontend/.husky/`.
 
 ## Build
 
-TypeScript check + Vite Build
+Vite Build (no TypeScript check: run `pnpm tsc` for it)
 
 ```bash
-yarn build
+pnpm build
+
+# with docker
+./build.sh build
 ```
 
 ## Preview
 
 ```bash
-yarn preview
+pnpm preview
 ```
 
 ## License

@@ -12,7 +12,7 @@ Dans le fichier 'ent-core.json.template' du projet OPEN ENT :
 
 <pre>
     {
-      "name": "fr.cgi~magneto~1.0-SNAPSHOT",
+      "name": "fr.cgi~magneto~${magnetoVersion}",
       "config": {
         "main" : "fr.cgi.magneto.Magneto",
         "port" : 8205,
@@ -27,15 +27,17 @@ Dans le fichier 'ent-core.json.template' du projet OPEN ENT :
         "app-registry.port" : 8012,
         "mode" : "${mode}",
         "entcore.port" : 8009,
-        "magnetoUpdateFrequency": "${magnetoUpdateFrequency}",
-        "magnetoIsStandalone": "${magnetoIsStandalone}",
-        "theme-platform": "${themePlatform}",
         "websocket-config": {
-            "wsPort": 4404,
+            "wsPort": ${magnetoWebsocketPort},
+            "maxUsers": 5000,
+            "maxUsersPerBoard": 500,
             "endpoint-proxy": "/magneto/eventbus"
         },
-        "magnetoWebsocketMaxUsers": ${magnetoWebsocketMaxUsers},
-        "magnetoWebsocketMaxUsersPerBoard": ${magnetoWebsocketMaxUsersPerBoard}
+        "magnetoUpdateFrequency": ${magnetoUpdateFrequency},
+        "magnetoIsStandalone" : ${magnetoIsStandalone},
+        "theme-platform": "${themePlatform}",
+        "isMultiCluster": true,
+        "allowedOrigins": []
       }
     }
 </pre>
@@ -47,15 +49,15 @@ Dans votre springboard, vous devez inclure des variables d'environnement :
 | "${magnetoUpdateFrequency}" | Temps de fréquence de rafraichissement des favoris (en ms) | 10000       |
 | "${magnetoIsStandalone}"    | Informe de si Magneto est standalone ou pas                | false       |
 | "${themePlatform}"          | Indique le theme CGI Learning HUB utilisé                  | crna        |
+| "${magnetoWebsocketPort}"   | Port du serveur websocket de collaboration temps réel      | 9092        |
 
-Associer une route d'entrée à la configuration du module proxy intégré (`"name": "com.wse~http-proxy~1.0.0"`) :
+Autres clés de la configuration :
 
-<pre>
-      {
-        "location": "/magneto",
-        "proxy_pass": "http://localhost:8205"
-      }
-</pre>
+- `websocket-config.maxUsers` / `websocket-config.maxUsersPerBoard` : nombre maximal d'utilisateurs connectés au websocket, au total et par tableau (5000 et 500 par défaut dans le template) ;
+- `isMultiCluster` : synchronise la collaboration temps réel entre plusieurs instances via Redis ;
+- `allowedOrigins` : origines ajoutées à l'en-tête `Content-Security-Policy: frame-ancestors` pour autoriser l'intégration de Magneto en iframe.
+
+Il n'y a plus de route à déclarer : dans le springboard, Traefik envoie `/magneto` au module, que vertx-service-launcher enregistre automatiquement (préfixe tiré de `path-prefix`, ou à défaut du nom de la classe `main` en minuscules).
 
 ## Documentation
 
@@ -69,7 +71,7 @@ Depuis sa version React, magneto a deux dépendances à rajouter à son actif af
 - Compiler le module video : cloner le dépot : https://github.com/edificeio/video.git. Récupérer le code via la branche dev et faire l'installation comme un module classique de l'ENT.
 - Déployer le module sur le springboard : rajouter les lignes suivantes dans les fichiers suivants :
   build.gradle : `deployment "com.opendigitaleducation:video:$videoVersion:deployment"` ;
-  gradle.properties : `videoVersion=1.5-SNAPSHOT` ;
+  gradle.properties : `videoVersion=2.2.6` ;
   Puis relancez votre springboard en pensant bien à effectuer un init generateConf.
 - Installer la dépendance "ffpmeg" dans votre vertx : Dans le container vertx, exécutez les commandes suivantes :
   <pre>
